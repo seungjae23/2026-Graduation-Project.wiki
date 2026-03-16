@@ -6,39 +6,39 @@
 graph TD
     %% 1. Input Section
     subgraph "Input Layer (Mobile App)"
-        A[Camera App (FHD/OpenCV)] -->|Image Stream| B(Flutter App UI)
+        A["Camera App (FHD / OpenCV)"] -->|"Image Stream"| B("Flutter App UI")
     
         subgraph "Client-Side Processing"
-            B -->|Frame Data| C(MediaPipe)
-            C -->|Keypoint Extraction (x,y,z)| D(JSON Data)
+            B -->|"Frame Data"| C("MediaPipe")
+            C -->|"Keypoint Extraction (x,y,z)"| D("JSON Data")
         end
     end
 
     %% 2. Transmission Section
-    D -->|Coordinate Vector (Fast)| E(FastAPI Server)
+    D -->|"Coordinate Vector (Fast)"| E("FastAPI Server")
 
     %% 3. Intelligence Section
     subgraph "AI Engine (Backend)"
-        E -->|Tensor Input| F(AI Model)
+        E -->|"Tensor Input"| F("AI Model")
         
         subgraph "Sign Recognition"
-            F -->|Sequence Modeling (PyTorch)| G(KSL Token Sequence)
+            F -->|"Sequence Modeling (PyTorch)"| G("KSL Token Sequence")
         end
         
         subgraph "Post-Processing"
-            G -->|Token Translation| H(KoNLPy/NLP Module)
-            H -->|Grammar Correction| I(Natural Korean Sentence)
+            G -->|"Token Translation"| H("KoNLPy / NLP Module")
+            H -->|"Grammar Correction"| I("Natural Korean Sentence")
         end
     end
 
     %% 4. Output Section
-    I -->|Translation Result| E
-    E -->|API Response| B
-    B -->|Display & Feedback| B
+    I -->|"Translation Result"| E
+    E -->|"API Response"| B
+    B -->|"Display & Feedback"| B
 
     %% 5. MLOps Pathway (Optional)
     subgraph "MLOps"
-        J(Dataset AI Hub KSL) -->|Training| K(PC-Based Model Training)
-        K -->|TFLite Quantization| L(Lightweight Model)
-        L -->|On-Device Deployment| B
+        J("Dataset AI Hub KSL") -->|"Training"| K("PC-Based Model Training")
+        K -->|"TFLite Quantization"| L("Lightweight Model")
+        L -->|"On-Device Deployment"| B
     end
