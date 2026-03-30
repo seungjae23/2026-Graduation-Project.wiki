@@ -4,41 +4,39 @@
 
 ```mermaid
 graph TD
-    %% 1. Input Section
-    subgraph "Input Layer (Mobile App)"
-        A["Camera App (FHD / OpenCV)"] -->|"Image Stream"| B("Flutter App UI")
-    
-        subgraph "Client-Side Processing"
-            B -->|"Frame Data"| C("MediaPipe")
-            C -->|"Keypoint Extraction (x,y,z)"| D("JSON Data")
+    %% 1. Input & Local Processing (Client Side)
+    subgraph "Client (Unity App)"
+        A["Camera Input (FHD / WebCam)"] -->|"Image Stream"| B("MediaPipe Unity Plugin")
+        
+        subgraph "AI Inference"
+            B -->|"Keypoint Extraction (x,y,z)"| C("Sign Recognition Logic")
+            C -->|"Local Keypoint Data"| D("Scoring Engine")
+            
+            subgraph "Scoring System"
+                D -->|"Reference Data"| E{"ScriptableObject (Correct Answers)"}
+                D -->|"Similarity Calculation (Cosine Similarity)"| F("Real-time Score")
+            }
         end
     end
 
-    %% 2. Transmission Section
-    D -->|"Coordinate Vector (Fast)"| E("FastAPI Server")
-
-    %% 3. Intelligence Section
-    subgraph "AI Engine (Backend)"
-        E -->|"Tensor Input"| F("AI Model")
-        
-        subgraph "Sign Recognition"
-            F -->|"Sequence Modeling (PyTorch)"| G("KSL Token Sequence")
-        end
-        
-        subgraph "Post-Processing"
-            G -->|"Token Translation"| H("KoNLPy / NLP Module")
-            H -->|"Grammar Correction"| I("Natural Korean Sentence")
-        end
+    %% 2. Transmission & Sync (Network Layer)
+    subgraph "Photon Relay Server"
+        F -->|"Score Sync (Fast)"| G("Networked Variables")
+        G -->|"State Sync"| H("State Management (Round / Quiz)")
     end
 
-    %% 4. Output Section
-    I -->|"Translation Result"| E
-    E -->|"API Response"| B
-    B -->|"Display & Feedback"| B
+    %% 3. Output Section (Game Frontend)
+    subgraph "Game Frontend (Unity UI/3D)"
+        H -->|"Quiz ID"| I["3D Avatar Animation"]
+        F -->|"My Score"| J("Score UI")
+        G -->|"Opponent Score"| J
+        
+        I -->|"Animation Output"| K("Avatar Display")
+        J -->|"Feedback Output"| L("Score Display")
+    end
 
-    %% 5. MLOps Pathway (Optional)
-    subgraph "MLOps"
-        J("Dataset AI Hub KSL") -->|"Training"| K("PC-Based Model Training")
-        K -->|"TFLite Quantization"| L("Lightweight Model")
-        L -->|"On-Device Deployment"| B
+    %% 4. Data Flow for Opponent
+    subgraph "Client B (Opponent)"
+        M("Opponent Input & AI") -.->|"Score Sync (UDP)"| G
+        G -.->|"State Sync"| M
     end
