@@ -3,26 +3,25 @@
 본 프로젝트의 데이터 흐름과 시스템 구성도입니다.
 
 ``` mermaid
-graph TD
-    subgraph Client_1P [1P: 출제자 - Browser]
-        A1[Webcam Stream] --> B1[MediaPipe / TF.js]
-        B1 --> C1[동작 인식 및 완료 감지]
-        C1 --> D1[동작 완료 신호 송신]
-    end
+sequenceDiagram
+    participant S as Node.js Server (Game Manager)
+    participant P1 as 1P (출제자 - Browser)
+    participant P2 as 2P (정답자 - Browser)
 
-    subgraph Central_Server [Node.js Backend]
-        S1[Matching System] --- S2[Socket.io Server]
-        S2 --- S3[Game Manager: 정답 관리 및 판정]
-    end
+    Note over S, P2: 1. 게임 매칭 및 시작
+    S->>P1: [제시어 배정] 랜덤 단어 전송
+    
+    Note over P1, P2: 2. 실시간 중계 및 인식
+    P1->>P2: [WebRTC] 웹캠 영상 실시간 송출
+    P1->>P1: [MediaPipe] 수어 동작 분석 및 감지
 
-    subgraph Client_2P [2P: 정답자 - Browser]
-        D2[정답 입력 UI] --> E2[입력값 전송]
-        F2[WebRTC Video View]
-    end
+    Note over P1, S: 3. 동작 완료 신호
+    P1-->>S: "수어 동작 완료" 알림
 
-    %% Communication Flows
-    S3 -- "1. 랜덤 제시어 배정" --> Client_1P
-    A1 -- "2. 실시간 영상 송출 (WebRTC)" --> F2
-    D1 -- "3. 동작 완료 알림" --> S2
-    E2 -- "4. 정답 입력값 전송" --> S2
-    S2 -- "5. 최종 판정 및 점수 공유" --> Client_1P & Client_2P
+    Note over P2, S: 4. 정답 입력
+    P2->>S: 2P가 입력한 정답값 전송
+
+    Note over S, P2: 5. 최종 판정
+    S->>S: [서버 판정] 처음 배정 제시어 == 2P 입력값 비교
+    S->>P1: 최종 결과 및 점수 공유
+    S->>P2: 최종 결과 및 점수 공유
