@@ -3,32 +3,36 @@
 본 프로젝트의 데이터 흐름과 시스템 구성도입니다.
 
 ``` mermaid
-sequenceDiagram
-    autonumber
-    participant S as FastAPI Server (Python)
-    participant P1 as 1P (출제자 App: MediaPipe)
-    participant P2 as 2P (정답자 App: Player)
-
-    Note over S, P1: [WebSocket 연결] 게임 세션 시작
-    S->>P1: 1. [제시어 배정] 랜덤 단어 전송 (예: "사과")
-    P1->>P2: 2. [WebRTC] 실시간 수어 영상 송출 시작
-    
-    Note over P1: On-Device AI (MediaPipe SDK) 상시 가동
-    
-    loop 실시간 동작 검증 및 좌표 추출
-        P1->>P1: 손 관절 좌표 실시간 트래킹
-        P1->>P1: 유효 수어 동작 여부 판단 (Abuse 방지)
+graph TB
+    subgraph "Mobile App (Flutter)"
+        direction TB
+        UI[Flutter UI/UX<br/>'입력/출력 화면']
+        State[State Management<br/>'게임 상태/점수 관리']
+        
+        subgraph "AI & Media"
+            MP[MediaPipe SDK<br/>'손 관절 좌표 추출']
+            RTC_C[WebRTC Client<br/>'초저지연 영상 송수신']
+        end
     end
 
-    Note right of P1: AI가 "사과" 수어 동작 완료를 감지!
-    
-    P1-->>S: 3. [AI 인증 신호] "정상 동작 완료" 데이터 송신
-    S->>P2: 4. [Event] 정답 입력창 활성화 알림
-
-    P2->>S: 5. [정답 제출] "사과" 텍스트 전송
-    
-    rect rgb(240, 248, 255)
-        Note over S: [서버 최종 판정] 배정 단어 vs 2P 입력값 비교
-        S->>P1: 6. 최종 결과(정답/오답) 및 점수 갱신
-        S->>P2: 6. 최종 결과(정답/오답) 및 점수 갱신
+    subgraph "Backend Server (FastAPI)"
+        direction TB
+        WS[WebSocket Manager<br/>'실시간 양방향 통신']
+        GM[Game Manager<br/>'매칭/제시어/판정']
+        DB[(SQLite / 단어 DB<br/>'퀴즈 & 기록 저장')]
     end
+
+    %% 연결 흐름
+    UI <--> State
+    State <--> WS
+    MP -- "동작 완료 감지" --> State
+    RTC_C -- "P2P 영상 스트리밍" --> RTC_C
+    
+    WS <--> GM
+    GM <--> DB
+
+    %% 역할 구분 스타일
+    style UI fill:#e1f5fe,stroke:#01579b
+    style MP fill:#fff9c4,stroke:#fbc02d
+    style GM fill:#e8f5e9,stroke:#2e7d32
+    style DB fill:#f3e5f5,stroke:#7b1fa2
